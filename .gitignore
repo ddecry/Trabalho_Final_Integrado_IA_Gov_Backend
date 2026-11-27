@@ -1,0 +1,127 @@
+# ==========================================
+# SISTEMA OPERACIONAL (macOS / Windows / Linux)
+# ==========================================
+.DS_Store
+**/.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+*~
+
+# ==========================================
+# IDEs E EDITORES DE CÓDIGO
+# ==========================================
+.vscode/
+.idea/
+*.swp
+*.swo
+*.swn
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.user
+.project
+.classpath
+.settings/
+
+# ==========================================
+# VARIÁVEIS DE AMBIENTE E SEGREDOS
+# ==========================================
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+secrets.json
+
+# ==========================================
+# MODELO DE IA / DATA SCIENCE (Python)
+# ==========================================
+# Ambientes virtuais
+.venv/
+venv/
+env/
+ENV/
+
+# Cache e compilação Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+*.egg
+
+# Jupyter Notebooks e ferramentas de análise
+.ipynb_checkpoints/
+**/.ipynb_checkpoints/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Rastreamento de experimentos (MLflow / W&B)
+mlruns/
+wandb/
+
+# Artefatos pesados (descomente caso os arquivos ultrapassem 50MB)
+# *.pkl
+# *.joblib
+# *.h5
+# *.pt
+# *.onnx
+# *.parquet
+
+# ==========================================
+# FRONTEND (Node / React / Next / Vue / Vite)
+# ==========================================
+node_modules/
+**/node_modules/
+dist/
+build/
+.next/
+out/
+.nuxt/
+.svelte-kit/
+.vite/
+.turbo/
+.parcel-cache/
+.eslintcache
+.stylelintcache
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ==========================================
+# BACKEND (Java / Spring / .NET / Bancos Locais)
+# ==========================================
+# Java / Maven / Gradle
+target/
+.gradle/
+*.jar
+*.war
+*.ear
+
+# C# / .NET
+bin/
+obj/
+
+# Bancos locais temporários
+*.sqlite3
+*.db-journal
+
+# ==========================================
+# LOGS E ARQUIVOS TEMPORÁRIOS
+# ==========================================
+logs/
+*.log
+tmp/
+temp/
