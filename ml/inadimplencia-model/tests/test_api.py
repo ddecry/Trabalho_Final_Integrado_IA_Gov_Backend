@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 MODEL_DIR = Path(__file__).resolve().parents[1] / "model"
 sys.path.insert(0, str(MODEL_DIR))
 
-from api import app  # noqa: E402
+from api import app  # type: ignore
 
 client = TestClient(app)
 
