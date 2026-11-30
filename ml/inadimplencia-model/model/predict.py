@@ -77,7 +77,7 @@ def prever_inadimplencia(dados_cliente: dict) -> dict:
     fatores = explicar_fatores_cliente(dados_cliente, faixa)
 
     return {
-        "inadimplente_previsto": bool(probabilidade >= 0.50),
+        "inadimplente_previsto": bool(probabilidade >= metadata.get("limiar_decisao", 0.50)),
         "probabilidade_inadimplencia": round(probabilidade, 4),
         "faixa_risco": faixa,
         "principais_fatores": fatores,
