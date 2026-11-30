@@ -1,0 +1,132 @@
+{
+  "versao_schema": "1.0.0",
+  "atributos_removidos_lgpd": [
+    "ID",
+    "SEX"
+  ],
+  "atributos_generalizados_lgpd": {
+    "AGE": "FAIXA_ETARIA"
+  },
+  "campos_obrigatorios": {
+    "LIMIT_BAL": {
+      "tipo": "float",
+      "min": 1.0,
+      "descricao": "Limite de crédito concedido (NT$)"
+    },
+    "EDUCATION": {
+      "tipo": "int",
+      "valores_permitidos": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "descricao": "1=Pós, 2=Universidade, 3=Ensino Médio, 4=Outros"
+    },
+    "MARRIAGE": {
+      "tipo": "int",
+      "valores_permitidos": [
+        1,
+        2,
+        3
+      ],
+      "descricao": "1=Casado, 2=Solteiro, 3=Outros"
+    },
+    "AGE": {
+      "tipo": "int",
+      "min": 18,
+      "max": 100,
+      "descricao": "Idade em anos (convertida em faixa etária pela pipeline)"
+    },
+    "PAY_0": {
+      "tipo": "int",
+      "min": -2,
+      "max": 9,
+      "descricao": "Status pagamento (-2=sem consumo, -1=em dia, 0=rotativo, 1..9=meses atraso)"
+    },
+    "PAY_2": {
+      "tipo": "int",
+      "min": -2,
+      "max": 9,
+      "descricao": "Status pagamento (-2=sem consumo, -1=em dia, 0=rotativo, 1..9=meses atraso)"
+    },
+    "PAY_3": {
+      "tipo": "int",
+      "min": -2,
+      "max": 9,
+      "descricao": "Status pagamento (-2=sem consumo, -1=em dia, 0=rotativo, 1..9=meses atraso)"
+    },
+    "PAY_4": {
+      "tipo": "int",
+      "min": -2,
+      "max": 9,
+      "descricao": "Status pagamento (-2=sem consumo, -1=em dia, 0=rotativo, 1..9=meses atraso)"
+    },
+    "PAY_5": {
+      "tipo": "int",
+      "min": -2,
+      "max": 9,
+      "descricao": "Status pagamento (-2=sem consumo, -1=em dia, 0=rotativo, 1..9=meses atraso)"
+    },
+    "PAY_6": {
+      "tipo": "int",
+      "min": -2,
+      "max": 9,
+      "descricao": "Status pagamento (-2=sem consumo, -1=em dia, 0=rotativo, 1..9=meses atraso)"
+    },
+    "BILL_AMT1": {
+      "tipo": "float",
+      "descricao": "Valor da fatura no mês -1 (permite negativo se houve crédito)"
+    },
+    "PAY_AMT1": {
+      "tipo": "float",
+      "min": 0.0,
+      "descricao": "Valor pago no mês -1"
+    },
+    "BILL_AMT2": {
+      "tipo": "float",
+      "descricao": "Valor da fatura no mês -2 (permite negativo se houve crédito)"
+    },
+    "PAY_AMT2": {
+      "tipo": "float",
+      "min": 0.0,
+      "descricao": "Valor pago no mês -2"
+    },
+    "BILL_AMT3": {
+      "tipo": "float",
+      "descricao": "Valor da fatura no mês -3 (permite negativo se houve crédito)"
+    },
+    "PAY_AMT3": {
+      "tipo": "float",
+      "min": 0.0,
+      "descricao": "Valor pago no mês -3"
+    },
+    "BILL_AMT4": {
+      "tipo": "float",
+      "descricao": "Valor da fatura no mês -4 (permite negativo se houve crédito)"
+    },
+    "PAY_AMT4": {
+      "tipo": "float",
+      "min": 0.0,
+      "descricao": "Valor pago no mês -4"
+    },
+    "BILL_AMT5": {
+      "tipo": "float",
+      "descricao": "Valor da fatura no mês -5 (permite negativo se houve crédito)"
+    },
+    "PAY_AMT5": {
+      "tipo": "float",
+      "min": 0.0,
+      "descricao": "Valor pago no mês -5"
+    },
+    "BILL_AMT6": {
+      "tipo": "float",
+      "descricao": "Valor da fatura no mês -6 (permite negativo se houve crédito)"
+    },
+    "PAY_AMT6": {
+      "tipo": "float",
+      "min": 0.0,
+      "descricao": "Valor pago no mês -6"
+    }
+  }
+}
