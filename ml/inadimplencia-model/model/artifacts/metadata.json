@@ -1,7 +1,14 @@
 {
-  "versao_modelo": "1.0.0",
+  "versao_modelo": "1.1.0",
   "algoritmo": "RandomForest",
-  "data_treino_utc": "2026-11-30T21:52:05.907616+00:00",
+  "hiperparametros": {
+    "n_estimators": 300,
+    "min_samples_leaf": 20,
+    "max_features": "sqrt",
+    "max_depth": 10
+  },
+  "limiar_decisao": 0.58,
+  "data_treino_utc": "2026-11-30T22:08:52.973561+00:00",
   "total_registros_treino": 23972,
   "total_registros_teste": 5993,
   "faixas_risco": {
@@ -20,29 +27,36 @@
   },
   "metricas_cv": {
     "LogisticRegression": {
-      "roc_auc": 0.7619,
-      "f1": 0.5255,
-      "recall": 0.6333,
-      "precision": 0.449
+      "melhor_roc_auc_cv": 0.7674,
+      "melhores_parametros": {
+        "C": 0.1
+      }
     },
     "RandomForest": {
-      "roc_auc": 0.7864,
-      "f1": 0.5415,
-      "recall": 0.6097,
-      "precision": 0.4871
+      "melhor_roc_auc_cv": 0.7886,
+      "melhores_parametros": {
+        "n_estimators": 300,
+        "min_samples_leaf": 20,
+        "max_features": "sqrt",
+        "max_depth": 10
+      }
     },
     "HistGradientBoosting": {
-      "roc_auc": 0.7862,
-      "f1": 0.5393,
-      "recall": 0.629,
-      "precision": 0.4721
+      "melhor_roc_auc_cv": 0.7883,
+      "melhores_parametros": {
+        "min_samples_leaf": 40,
+        "max_leaf_nodes": 15,
+        "learning_rate": 0.05,
+        "l2_regularization": 0.1
+      }
     }
   },
   "metricas_teste": {
-    "roc_auc": 0.7735,
-    "pr_auc": 0.5553,
-    "f1_score": 0.5336,
-    "recall": 0.5958,
-    "precision": 0.4832
+    "roc_auc": 0.7752,
+    "pr_auc": 0.5536,
+    "f1_score": 0.5348,
+    "recall": 0.5392,
+    "precision": 0.5304,
+    "limiar_aplicado": 0.58
   }
 }

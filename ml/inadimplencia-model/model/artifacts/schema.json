@@ -1,5 +1,5 @@
 {
-  "versao_schema": "1.0.0",
+  "versao_schema": "1.1.0",
   "atributos_removidos_lgpd": [
     "ID",
     "SEX"
@@ -76,7 +76,7 @@
     },
     "BILL_AMT1": {
       "tipo": "float",
-      "descricao": "Valor da fatura no mês -1 (permite negativo se houve crédito)"
+      "descricao": "Valor da fatura no mês -1"
     },
     "PAY_AMT1": {
       "tipo": "float",
@@ -85,7 +85,7 @@
     },
     "BILL_AMT2": {
       "tipo": "float",
-      "descricao": "Valor da fatura no mês -2 (permite negativo se houve crédito)"
+      "descricao": "Valor da fatura no mês -2"
     },
     "PAY_AMT2": {
       "tipo": "float",
@@ -94,7 +94,7 @@
     },
     "BILL_AMT3": {
       "tipo": "float",
-      "descricao": "Valor da fatura no mês -3 (permite negativo se houve crédito)"
+      "descricao": "Valor da fatura no mês -3"
     },
     "PAY_AMT3": {
       "tipo": "float",
@@ -103,7 +103,7 @@
     },
     "BILL_AMT4": {
       "tipo": "float",
-      "descricao": "Valor da fatura no mês -4 (permite negativo se houve crédito)"
+      "descricao": "Valor da fatura no mês -4"
     },
     "PAY_AMT4": {
       "tipo": "float",
@@ -112,7 +112,7 @@
     },
     "BILL_AMT5": {
       "tipo": "float",
-      "descricao": "Valor da fatura no mês -5 (permite negativo se houve crédito)"
+      "descricao": "Valor da fatura no mês -5"
     },
     "PAY_AMT5": {
       "tipo": "float",
@@ -121,7 +121,7 @@
     },
     "BILL_AMT6": {
       "tipo": "float",
-      "descricao": "Valor da fatura no mês -6 (permite negativo se houve crédito)"
+      "descricao": "Valor da fatura no mês -6"
     },
     "PAY_AMT6": {
       "tipo": "float",
