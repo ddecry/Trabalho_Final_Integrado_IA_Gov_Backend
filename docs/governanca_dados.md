@@ -1,0 +1,74 @@
+
+# Governança de Dados
+
+## 1. Introdução
+
+Este documento apresenta as práticas de Governança de Dados propostas para o projeto de previsão de risco de inadimplência no cartão de crédito, desenvolvido com técnicas de Inteligência Artificial.
+
+O objetivo é estabelecer responsabilidades, regras de acesso e medidas de segurança para garantir que os dados sejam utilizados de maneira adequada, controlada e transparente.
+
+O projeto utiliza como referência a base **Default of Credit Card Clients**, disponibilizada pelo UCI Machine Learning Repository.
+
+## 2. Papéis e responsabilidades
+
+Considerando o cenário de utilização do sistema por uma instituição financeira, são definidos três papéis principais de Governança de Dados.
+
+### 2.1 Data Owner
+
+**Responsável proposto:** Gerente da área de Crédito.
+
+É responsável por definir as finalidades do uso dos dados, autorizar sua utilização e estabelecer os requisitos necessários para o negócio.
+
+No projeto, esse papel representa o responsável por definir como as informações serão utilizadas para auxiliar na identificação de riscos de inadimplência.
+
+### 2.2 Data Steward
+
+**Responsável proposto:** Analista de Governança ou Qualidade de Dados.
+
+É responsável por manter a documentação dos dados, acompanhar sua qualidade, organizar o catálogo e o dicionário de dados e garantir que as informações estejam devidamente classificadas.
+
+### 2.3 Data Custodian
+
+**Responsável proposto:** Administrador de Banco de Dados ou equipe de TI.
+
+É responsável pela parte técnica da proteção dos dados, incluindo armazenamento, backups, permissões de acesso, infraestrutura e segurança do banco de dados.
+
+## 3. Agentes de tratamento segundo a LGPD
+
+De acordo com a Lei Geral de Proteção de Dados Pessoais (Lei nº 13.709/2018), são considerados agentes de tratamento o controlador e o operador. O encarregado atua como canal de comunicação.
+
+Para o cenário de utilização real do sistema, propõe-se a seguinte distribuição:
+
+### 3.1 Controlador
+
+**Responsável proposto:** Instituição financeira emissora do cartão.
+
+É responsável por tomar as decisões referentes às finalidades e aos meios do tratamento dos dados pessoais.
+
+### 3.2 Operador
+
+**Responsável proposto:** Empresa contratada ou equipe responsável pela operação técnica do sistema, quando atuar sob as instruções do controlador.
+
+É responsável por executar o tratamento dos dados conforme as instruções recebidas e as obrigações aplicáveis.
+
+### 3.3 Encarregado
+
+**Responsável proposto:** Profissional designado pela instituição financeira.
+
+Atua como canal de comunicação entre o controlador, os titulares dos dados e a Autoridade Nacional de Proteção de Dados (ANPD), além de exercer as atribuições previstas na LGPD.
+
+**Observação:** os responsáveis apresentados são uma proposta para o cenário hipotético do projeto. A definição efetiva depende de quem toma as decisões e de quem realiza o tratamento dos dados.
+
+## 4. Considerações finais
+
+A Governança de Dados é fundamental para garantir a utilização responsável das informações no sistema de previsão de inadimplência.
+
+A definição dos papéis, o controle de acesso e as medidas de segurança contribuem para a proteção dos dados pessoais, a transparência e a confiabilidade do sistema.
+
+## 5. Referências
+
+- BRASIL. Lei nº 13.709, de 14 de agosto de 2018. Lei Geral de Proteção de Dados Pessoais (LGPD).
+  https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm
+
+- UCI MACHINE LEARNING REPOSITORY. Default of Credit Card Clients.
+  https://archive.ics.uci.edu/dataset/350/default+of+credit+card+clients
