@@ -86,13 +86,49 @@ O sistema deverá possuir diferentes níveis de acesso, de acordo com as respons
 
 O controle de acesso deverá seguir o princípio do menor privilégio, garantindo que cada usuário tenha acesso somente às funcionalidades necessárias para suas atividades.
 
-## 5. Considerações finais
+## 5. Segurança e proteção dos dados
+
+Para proteger as informações utilizadas pelo sistema, são propostas as seguintes medidas:
+
+| Controle | Descrição |
+|---|---|
+| Criptografia em trânsito | Utilização de HTTPS/TLS para proteger a comunicação entre cliente, API e serviços. |
+| Criptografia em repouso | Proteção do banco de dados e dos backups por meio de criptografia. |
+| Autenticação | Utilização de JWT para autenticação dos usuários. |
+| Proteção de senhas | Armazenamento de senhas utilizando BCrypt. |
+| Controle de acesso | Restrição das funcionalidades conforme o perfil do usuário. |
+| Registro de acessos | Registro de logins, consultas, alterações e operações relevantes. |
+| Backup | Realização de cópias de segurança periódicas e controle de acesso aos arquivos. |
+| DLP | Prevenção de vazamento por meio de restrições de exportação, monitoramento e proteção dos arquivos. |
+| Minimização de dados | Utilização somente das informações necessárias para a finalidade do sistema. |
+
+As medidas descritas representam controles propostos. Sua implementação deverá ser verificada no código e no ambiente de execução.
+
+## 6. Proteção dos dados pessoais
+
+A base utilizada contém informações financeiras e demográficas dos clientes.
+
+Mesmo sendo disponibilizada publicamente pelo UCI Machine Learning Repository, devem ser adotados cuidados para evitar a exposição ou utilização indevida das informações.
+
+As medidas propostas são:
+
+- Remover o identificador ID dos atributos utilizados no treinamento do modelo.
+- Não tentar identificar ou reidentificar os clientes presentes na base.
+- Não utilizar informações pessoais desnecessárias.
+- Restringir o acesso aos dados e aos históricos de predições.
+- Evitar a exposição de registros individuais em relatórios públicos.
+- Não inserir informações pessoais em logs ou mensagens de erro.
+- Utilizar identificadores internos ou pseudônimos quando necessário.
+
+A classificação dos atributos quanto à LGPD e à confidencialidade, assim como as justificativas de permanência de cada variável, deverá ser apresentada no catálogo de dados do projeto.
+
+## 7. Considerações finais
 
 A Governança de Dados é fundamental para garantir a utilização responsável das informações no sistema de previsão de inadimplência.
 
 A definição dos papéis, o controle de acesso e as medidas de segurança contribuem para a proteção dos dados pessoais, a transparência e a confiabilidade do sistema.
 
-## 6. Referências
+## 8. Referências
 
 - BRASIL. Lei nº 13.709, de 14 de agosto de 2018. Lei Geral de Proteção de Dados Pessoais (LGPD).
   https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm
