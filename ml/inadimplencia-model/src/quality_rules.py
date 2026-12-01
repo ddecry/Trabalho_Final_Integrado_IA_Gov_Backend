@@ -78,14 +78,20 @@ def validar_registro(registro):
 
     # Tempestividade: mês de referência dos dados (opcional, "AAAA-MM")
     referencia = registro.get("DATA_REFERENCIA")
-    if referencia:
-        hoje = date.today()
-        ano, mes = map(int, referencia.split("-"))
-        meses = (hoje.year - ano) * 12 + (hoje.month - mes)
-        if meses < 0:
-            erros.append("DATA_REFERENCIA: data no futuro")
-        elif meses > 2:
-            alertas.append(f"DATA_REFERENCIA: dados com {meses} meses de atraso")
+    if referencia is not None:
+        try:
+            ano, mes = map(int, str(referencia).split("-"))
+            if not 1 <= mes <= 12:
+                raise ValueError
+        except ValueError:
+            erros.append("DATA_REFERENCIA: formato inválido (use AAAA-MM)")
+        else:
+            hoje = date.today()
+            meses = (hoje.year - ano) * 12 + (hoje.month - mes)
+            if meses < 0:
+                erros.append("DATA_REFERENCIA: data no futuro")
+            elif meses > 2:
+                alertas.append(f"DATA_REFERENCIA: dados com {meses} meses de atraso")
 
     return {"valido": not erros, "erros": erros, "alertas": alertas}
 
