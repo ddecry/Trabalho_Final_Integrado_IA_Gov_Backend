@@ -62,28 +62,34 @@ Resultado (fonte: `reports/k_anonimato.csv`):
 | Versão | Onde | Uso | Proteção |
 |---|---|---|---|
 | Bruta | `data/dataset_inadimplencia.xls` | Origem | Fora do GitHub |
-| Limpa | `data/processed/inadimplencia_limpa.csv` | Treino do modelo | Restrito, fora do GitHub; LIMIT_BAL exato por ser forte preditor |
+| Limpa | `data/processed/inadimplencia_limpa.csv` | Treino do modelo | Restrito, fora do GitHub; LIMIT_BAL exato, porque é a base do cálculo do uso do limite |
 | Anonimizada | Cenário 5 | Compartilhamento fora da equipe | k = 5; o modelo usa a versão limpa (LIMIT_BAL exato) |
 
 ## 5. Justificativa de cada atributo mantido
 
 | Atributo | Finalidade | Necessidade | Não discriminação |
 |---|---|---|---|
-| PAY_0, PAY_2 a PAY_6 | Núcleo da variante A (histórico de pagamento) | Maior poder de previsão | Comportamento, não característica pessoal |
-| BILL_AMT1 a BILL_AMT6 | Nível de endividamento | Dá contexto ao atraso | Comportamento |
-| PAY_AMT1 a PAY_AMT6 | Capacidade de pagamento | Complementa o PAY | Comportamento |
-| LIMIT_BAL | Exposição ao crédito | Forte preditor | Monitorar: tem relação com a renda |
-| FAIXA_ETARIA | Fase da vida financeira | A faixa basta; a idade exata é desnecessária | Monitorar viés por idade |
-| EDUCATION | Estabilidade de renda | A IA deve medir o ganho; remover se for pequeno | Monitorar (indicador socioeconômico) |
-| MARRIAGE | Responsabilidade financeira compartilhada | A IA deve medir o ganho; remover se for pequeno | Monitorar |
+| PAY_0, PAY_2 a PAY_6 | Núcleo da variante A (histórico de pagamento) | Alto: PAY_0 é o 3º mais importante (11,34%) | Comportamento, não característica pessoal |
+| BILL_AMT1 a BILL_AMT6 | Nível de endividamento | Médio: 1,3% a 2,4% cada; dá contexto ao atraso | Comportamento |
+| PAY_AMT1 a PAY_AMT6 | Capacidade de pagamento | Médio: 1,4% a 2,6% cada; complementa o PAY | Comportamento |
+| LIMIT_BAL | Exposição ao crédito | Médio: 2,31% (15º de 30); também é a base do uso do limite | Monitorar: tem relação com a renda |
+| Variáveis derivadas (8) | Resumem o histórico de pagamento (atraso, uso do limite, evolução da dívida) | Alto: MAX_ATRASO, QTD_MESES_ATRASO e MEDIA_ATRASO são 1º, 2º e 4º do modelo (10% a 12% cada); não coletam dado novo | Comportamento, não característica pessoal |
+| FAIXA_ETARIA | Fase da vida financeira | Baixo: 0,58% (29º de 30). **Proposta: remover** | Monitorar viés por idade |
+| EDUCATION | Estabilidade de renda | Baixo: 0,61% (28º de 30). **Proposta: remover** | Monitorar (indicador socioeconômico) |
+| MARRIAGE | Responsabilidade financeira compartilhada | Baixo: 0,41% (30º de 30). **Proposta: remover** | Monitorar |
 | SEX | **Fora do modelo** | Não é necessário para a finalidade | Art. 6º, IX; removido no pipeline e recusado pela API; mantido na base limpa só para medir viés |
+
+**Fonte da necessidade:** importância global do modelo salvo (`model/artifacts/pipeline_v1.joblib`,
+RandomForest v1.1.0), medida por impureza; nos categóricos, soma das colunas do OneHotEncoder.
+Essa medida tende a subestimar categóricos, por isso a remoção deve ser confirmada pela equipe de IA
+com a importância por permutação e com as métricas do modelo retreinado.
 
 ## 6. Retenção e descarte
 
 | Dado | Por quanto tempo | Descarte |
 |---|---|---|
 | Base bruta e base limpa | Enquanto durar o projeto | Apagar dos computadores da equipe ao fim do projeto (art. 16) |
-| Predições da API | Enquanto o cliente tiver contrato, ou pelo prazo legal | Apagar ou anonimizar ao fim do prazo (art. 15) |
+| Histórico de predições | 5 anos após a predição | Anonimizar ao fim do prazo (art. 16); 5 anos é o limite para informação negativa de crédito (CDC, art. 43, § 1º) |
 | Relatórios e regras | Sem prazo | Não contêm dados pessoais |
 
 ## 7. Direitos do titular
@@ -92,5 +98,16 @@ Resultado (fonte: `reports/k_anonimato.csv`):
 |---|---|
 | Confirmação e acesso | O cliente pode pedir os dados usados na análise |
 | Correção | Dados errados são corrigidos e passam de novo pelas regras de qualidade |
-| Revisão de decisão automatizada (art. 20) | Botão "Solicitar revisão humana" na aplicação |
+| Revisão de decisão automatizada (art. 20) | Botão "Solicitar revisão humana" na tela de resultado (detalhes abaixo) |
 | Eliminação | Atendida quando não houver obrigação legal de guardar (ex.: proteção do crédito) |
+
+### Como funciona a revisão humana (art. 20)
+
+| Etapa | Como é feito |
+|---|---|
+| Quem pede | O cliente, pelo analista de crédito, que clica em "Solicitar revisão humana" |
+| Quem analisa | Um **gestor/auditor**, diferente do analista que fez a predição |
+| Prazo | Até **15 dias** (mesmo prazo do art. 19, II, para atender o titular) |
+| O que é analisado | Os dados de entrada, a probabilidade, a faixa de risco e os principais fatores |
+| Como é registrado | No histórico da predição: status (pendente, mantida ou alterada), revisor, data e justificativa |
+| Resultado | A decisão final é sempre humana; o modelo é só apoio à decisão |

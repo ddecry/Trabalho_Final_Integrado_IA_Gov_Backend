@@ -49,10 +49,21 @@ quais valores são válidos e como foi tratada.
 | PAY_AMT1 a PAY_AMT6 | Valor pago no mês | Numérico | ≥ 0 | 0,00 | UCI | Davi |
 | DEFAULT | Inadimplente no mês seguinte (alvo; chamado `TARGET` no `train.py`) | Binário | 0 = não, 1 = sim | 0,00 | UCI | Davi |
 | FAIXA_ETARIA | Faixa etária | Categórico | 18-25, 26-35, 36-45, 46-55, 56+ | 0,00 | Derivada de AGE | Davi |
+| QTD_MESES_ATRASO | Meses com atraso no semestre | Inteiro | 0 a 6 | 0,00 | Derivada (`model/transformers.py`) | Vinicius |
+| MAX_ATRASO | Pior atraso do semestre | Inteiro | 0 a 9 | 0,00 | Derivada (`model/transformers.py`) | Vinicius |
+| MEDIA_ATRASO | Média de meses de atraso no semestre | Numérico | 0 a 9 | 0,00 | Derivada (`model/transformers.py`) | Vinicius |
+| TENDENCIA_ATRASO | Atraso de setembro menos o de agosto (positivo = piora) | Inteiro | -9 a 9 | 0,00 | Derivada (`model/transformers.py`) | Vinicius |
+| USO_LIMITE_RECENTE | Fatura de setembro ÷ limite | Numérico | Qualquer valor (negativo = saldo credor) | 0,00 | Derivada (`model/transformers.py`) | Vinicius |
+| USO_LIMITE_MEDIO | Média das faturas ÷ limite | Numérico | Qualquer valor | 0,00 | Derivada (`model/transformers.py`) | Vinicius |
+| VARIACAO_FATURA_6M | Fatura de setembro menos a de abril | Numérico | Qualquer valor (NT$) | 0,00 | Derivada (`model/transformers.py`) | Vinicius |
+| TAXA_PAGAMENTO_6M | Total pago ÷ total faturado no semestre | Numérico | ≥ 0 (1 quando não houve fatura) | 0,00 | Derivada (`model/transformers.py`) | Vinicius |
 
 **Sobre o % faltante:** a base não tem nenhum valor nulo. Mas há **faltantes disfarçados**:
 códigos que existem na base sem significado no dicionário oficial
 (EDUCATION 0, 5 e 6 = 345 registros; MARRIAGE 0 = 54 registros).
+
+**Sobre as variáveis derivadas:** são criadas pelo pipeline do modelo a partir de PAY, BILL_AMT,
+PAY_AMT e LIMIT_BAL. Não trazem dado pessoal novo; só resumem o histórico de pagamento.
 
 ## 4. Tratamento de cada coluna
 

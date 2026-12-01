@@ -49,6 +49,7 @@ uma atividade de análise de risco de crédito.
 | BILL_AMT1 a BILL_AMT6 | Pessoal | Confidencial | Histórico financeiro (sigilo bancário) |
 | PAY_AMT1 a PAY_AMT6 | Pessoal | Confidencial | Histórico financeiro (sigilo bancário) |
 | DEFAULT | Pessoal | **Restrito** | Revela inadimplência; exposição causa dano direto |
+| Variáveis derivadas (8) | Pessoal | Confidencial | Calculadas a partir do histórico financeiro (sigilo bancário); ver catálogo, seção 3 |
 
 ## 5. Dados gerados pelo sistema
 
