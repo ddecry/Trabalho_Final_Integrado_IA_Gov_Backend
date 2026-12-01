@@ -1,0 +1,196 @@
+{
+  "regras": {
+    "LIMIT_BAL": {
+      "tipo": "numero",
+      "min": 1
+    },
+    "EDUCATION": {
+      "tipo": "inteiro",
+      "valores": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "MARRIAGE": {
+      "tipo": "inteiro",
+      "valores": [
+        1,
+        2,
+        3
+      ]
+    },
+    "AGE": {
+      "tipo": "inteiro",
+      "min": 18,
+      "max": 100
+    },
+    "PAY_0": {
+      "tipo": "inteiro",
+      "valores": [
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    "BILL_AMT1": {
+      "tipo": "numero"
+    },
+    "PAY_AMT1": {
+      "tipo": "numero",
+      "min": 0
+    },
+    "PAY_2": {
+      "tipo": "inteiro",
+      "valores": [
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    "BILL_AMT2": {
+      "tipo": "numero"
+    },
+    "PAY_AMT2": {
+      "tipo": "numero",
+      "min": 0
+    },
+    "PAY_3": {
+      "tipo": "inteiro",
+      "valores": [
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    "BILL_AMT3": {
+      "tipo": "numero"
+    },
+    "PAY_AMT3": {
+      "tipo": "numero",
+      "min": 0
+    },
+    "PAY_4": {
+      "tipo": "inteiro",
+      "valores": [
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    "BILL_AMT4": {
+      "tipo": "numero"
+    },
+    "PAY_AMT4": {
+      "tipo": "numero",
+      "min": 0
+    },
+    "PAY_5": {
+      "tipo": "inteiro",
+      "valores": [
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    "BILL_AMT5": {
+      "tipo": "numero"
+    },
+    "PAY_AMT5": {
+      "tipo": "numero",
+      "min": 0
+    },
+    "PAY_6": {
+      "tipo": "inteiro",
+      "valores": [
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    "BILL_AMT6": {
+      "tipo": "numero"
+    },
+    "PAY_AMT6": {
+      "tipo": "numero",
+      "min": 0
+    }
+  },
+  "faixas_idade": {
+    "limites": [
+      18,
+      26,
+      36,
+      46,
+      56
+    ],
+    "rotulos": [
+      "18-25",
+      "26-35",
+      "36-45",
+      "46-55",
+      "56+"
+    ]
+  },
+  "alertas": [
+    "BILL_AMTn < 0: fatura negativa (saldo credor)",
+    "PAY_n = -1 e PAY_AMTn = 0 com BILL_AMT(n+1) > 0",
+    "PAY_n >= 2 e PAY_(n+1) < PAY_n - 1: atraso cresceu mais de 1 mês",
+    "DATA_REFERENCIA no futuro = erro; mais de 2 meses = alerta"
+  ]
+}
