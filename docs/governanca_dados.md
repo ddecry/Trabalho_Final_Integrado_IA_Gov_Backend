@@ -59,13 +59,40 @@ Atua como canal de comunicação entre o controlador, os titulares dos dados e a
 
 **Observação:** os responsáveis apresentados são uma proposta para o cenário hipotético do projeto. A definição efetiva depende de quem toma as decisões e de quem realiza o tratamento dos dados.
 
-## 4. Considerações finais
+## 4. Matriz de acesso e permissões
+
+O sistema deverá possuir diferentes níveis de acesso, de acordo com as responsabilidades de cada usuário.
+
+| Recurso | Operador | Gestor/Auditor | Administrador |
+|---|---|---|---|
+| Realizar predições | Sim | Sim | Sim, quando necessário |
+| Consultar próprias predições | Sim | Sim | Sim, quando necessário |
+| Consultar histórico geral | Não | Sim | Acesso técnico justificado |
+| Consultar documentação do modelo | Sim | Sim | Sim |
+| Consultar registros de auditoria | Não | Sim | Sim |
+| Gerenciar usuários | Não | Não | Sim |
+| Alterar modelo em produção | Não | Não | Somente por processo controlado |
+
+### 4.1 Regras de acesso
+
+- Cada usuário deverá possuir uma conta individual.
+- A autenticação deverá utilizar tokens JWT.
+- As senhas deverão ser armazenadas utilizando hash seguro, como BCrypt.
+- As permissões deverão ser verificadas no back-end.
+- O operador deverá acessar somente os registros permitidos ao seu perfil.
+- O gestor/auditor poderá consultar o histórico geral.
+- O administrador será responsável pelo gerenciamento de usuários e permissões.
+- Operações relevantes deverão ser registradas para auditoria.
+
+O controle de acesso deverá seguir o princípio do menor privilégio, garantindo que cada usuário tenha acesso somente às funcionalidades necessárias para suas atividades.
+
+## 5. Considerações finais
 
 A Governança de Dados é fundamental para garantir a utilização responsável das informações no sistema de previsão de inadimplência.
 
 A definição dos papéis, o controle de acesso e as medidas de segurança contribuem para a proteção dos dados pessoais, a transparência e a confiabilidade do sistema.
 
-## 5. Referências
+## 6. Referências
 
 - BRASIL. Lei nº 13.709, de 14 de agosto de 2018. Lei Geral de Proteção de Dados Pessoais (LGPD).
   https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm
