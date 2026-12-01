@@ -15,7 +15,7 @@ quais valores são válidos e como foi tratada.
 | Origem dos dados | Banco emissor de cartão de crédito de Taiwan |
 | Período | abril a setembro de 2005 |
 | Unidade monetária | Dólar de Taiwan (NT$) |
-| Volume bruto | 30.000 linhas × 25 colunas |
+| Volume bruto | 30.000 linhas × 25 colunas (ID + 23 atributos + alvo) |
 | Volume limpo | 29.965 linhas × 24 colunas |
 | Arquivo bruto | `ml/inadimplencia-model/data/dataset_inadimplencia.xls` (fora do GitHub) |
 | Integridade | SHA-256 `30c6be3abd8dcfd3e6096c828bad8c2f011238620f5369220bd60cfc82700933` |
@@ -30,7 +30,7 @@ quais valores são válidos e como foi tratada.
 | Nome do PAY | `src/download.py` | Mantém `PAY_0` (nome da base e da API). PAY_0 = setembro; não existe PAY_1 |
 | Renomeação | `src/download.py` | `default payment next month` → `DEFAULT` |
 | Limpeza | `notebook/01_dados_qualidade.ipynb` | Ver seção 4 |
-| Aplicação no modelo | `model/transformers.py` e `model/api.py` | As mesmas regras são aplicadas a cada cliente novo da API |
+| Aplicação no modelo | `model/transformers.py` e `model/api.py` | A limpeza e as regras de erro são aplicadas a cada cliente novo da API |
 
 ## 3. Dicionário de dados
 
@@ -86,8 +86,8 @@ PAY_AMT e LIMIT_BAL. Não trazem dado pessoal novo; só resumem o histórico de 
 | MARRIAGE 0 | 54 registros | Recodificado para 3 | Fora do dicionário |
 | PAY com -2 e 0 | 120.334 ocorrências | **Mantidos** | São a maioria dos registros e carregam informação (hipótese mais citada: -2 = sem consumo; 0 = pagou o mínimo). Apagar destruiria sinal |
 | PAY com código 1 quase só em PAY_0 | 3.688 em PAY_0; 28 ou menos nos demais | Mantido e documentado | Indica que a codificação dos meses antigos não segue o dicionário |
-| BILL_AMT negativo | 3.932 faturas | Mantido; alerta na API | Saldo credor é possível (pagamento a mais ou estorno) |
-| "Pagou em dia" com pagamento zero | 325 a 519 por mês | Mantido; alerta na API | Comparado com a fatura do **mês anterior**, porque o pagamento de setembro quita a fatura de agosto. No mesmo mês, o número sai inflado (860 a 1.095) |
+| BILL_AMT negativo | 3.932 faturas | Mantido; alerta nas regras de qualidade | Saldo credor é possível (pagamento a mais ou estorno) |
+| "Pagou em dia" com pagamento zero | 325 a 519 por mês | Mantido; alerta nas regras de qualidade | Comparado com a fatura do **mês anterior**, porque o pagamento de setembro quita a fatura de agosto. No mesmo mês, o número sai inflado (860 a 1.095) |
 | Linhas duplicadas | 35 | Removidas | Não há como distinguir os clientes. Removidas **antes** das faixas de idade, para não criar duplicados artificiais |
 | Dados de 2005 | — | Limitação documentada | Época da crise do cartão em Taiwan: os padrões podem não valer hoje |
 
@@ -104,10 +104,11 @@ Definidas em `src/quality_rules.py` e exportadas em `regras/quality_rules.json` 
 | Consistência | "Pagou em dia" sem pagar a fatura anterior | Alerta |
 | Consistência | Atraso que cresce mais de 1 mês por mês | Alerta |
 | Tempestividade | Data de referência no futuro | Erro |
+| Tempestividade | Data de referência fora do formato AAAA-MM | Erro |
 | Tempestividade | Dados com mais de 2 meses | Alerta |
 
 - **Erro:** dado impossível; a API rejeita (HTTP 422).
-- **Alerta:** dado possível, mas incomum; a API aceita e sinaliza.
+- **Alerta:** dado possível, mas incomum; as regras aceitam e sinalizam (os alertas estão em `regras/quality_rules.json` para a API e o back-end).
 
 ## 7. Resultado da limpeza
 

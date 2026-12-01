@@ -32,7 +32,7 @@ uma atividade de análise de risco de crédito.
 |---|---|---|
 | Público | Pode ser divulgado | Qualquer pessoa |
 | Interno | Uso da equipe, sem dados de clientes | Equipe do projeto |
-| Confidencial | Dados de clientes; sigilo bancário (LC 105/2001) | Analista e gestor, só para a finalidade |
+| Confidencial | Dados de clientes; sigilo bancário (LC 105/2001) | Analista de crédito, equipe de cobrança e gestor, só para a finalidade |
 | Restrito | Exposição causa dano direto ao cliente | Mínimo necessário, com registro de acesso |
 
 ## 4. Classificação de cada atributo

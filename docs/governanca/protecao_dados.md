@@ -16,6 +16,9 @@ ser identificado e justificar cada atributo mantido.
 | Dados brutos e tratados fora do GitHub | `.gitignore` | Segurança (art. 6º, VII) |
 | Download com conferência do hash | `src/download.py` | Segurança (art. 6º, VII) |
 | Relatórios só com totais | `reports/` | Segurança (art. 6º, VII) |
+| Dados usados só para análise de risco de crédito (Variante A); nenhum reuso para outros fins | Todo o projeto | Finalidade (art. 6º, I) |
+| Risco medido de forma estatística na própria base, sem cruzar com outras bases nem tentar reidentificar ninguém | Notebook — Risco de identificar os clientes | Segurança (art. 6º, VII); Seção 11 do enunciado |
+
 
 ## 2. Quase-identificadores
 
