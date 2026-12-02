@@ -125,3 +125,10 @@ logs/
 *.log
 tmp/
 temp/
+
+# ==========================================
+# DADOS (o enunciado proíbe versionar dados brutos/tratados)
+# ==========================================
+ml/inadimplencia-model/data/processed/
+*.xls
+*.xlsx

@@ -1,0 +1,6 @@
+,grupos,k mínimo,clientes únicos (k=1),% registros com k<5,l mínimo (DEFAULT)
+1. bruto,10517.0,1.0,5130.0,50.12,1.0
+2. idade em faixas,2797.0,1.0,852.0,9.33,1.0
+3. idade e limite em faixas,535.0,1.0,79.0,1.23,1.0
+4. sem SEX,293.0,1.0,26.0,0.56,1.0
+5. sem SEX + supressão,216.0,5.0,0.0,0.0,1.0
