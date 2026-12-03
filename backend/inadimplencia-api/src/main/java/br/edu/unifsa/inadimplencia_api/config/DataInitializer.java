@@ -23,17 +23,23 @@ public class DataInitializer {
             @Value("${app.seed.analista-senha}") String analistaSenha) {
 
         return args -> {
-                requireSeedPassword("SEED_GESTOR_SENHA", gestorSenha);
-                requireSeedPassword("SEED_ANALISTA_SENHA", analistaSenha);
+            if (gestorSenha.isBlank() && analistaSenha.isBlank()) {
+                return;
+            }
+            requireSeedPassword("SEED_GESTOR_SENHA", gestorSenha);
+            requireSeedPassword("SEED_ANALISTA_SENHA", analistaSenha);
+            if (gestorEmail.equalsIgnoreCase(analistaEmail)) {
+                throw new IllegalStateException("Use e-mails distintos para gestor e analista.");
+            }
             criarSeNaoExistir(repo, encoder, "Gestor", gestorEmail, gestorSenha, Perfil.GESTOR);
             criarSeNaoExistir(repo, encoder, "Analista", analistaEmail, analistaSenha, Perfil.ANALISTA);
         };
     }
 
     private void requireSeedPassword(String variableName, String password) {
-            if (password == null || password.isBlank()) {
-                throw new IllegalStateException(variableName + " precisa ser definida no ambiente");
-            }
+        if (password.isBlank()) {
+            throw new IllegalStateException(variableName + " precisa ser definida no ambiente");
+        }
     }
 
     private void criarSeNaoExistir(UsuarioRepository repo, PasswordEncoder encoder,
