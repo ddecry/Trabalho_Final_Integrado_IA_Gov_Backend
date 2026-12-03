@@ -65,7 +65,7 @@ Resultado (fonte: `reports/k_anonimato.csv`):
 | Versão | Onde | Uso | Proteção |
 |---|---|---|---|
 | Bruta | `data/dataset_inadimplencia.xls` | Origem | Fora do GitHub |
-| Limpa | `data/processed/inadimplencia_limpa.csv` | Treino do modelo | Restrito, fora do GitHub; LIMIT_BAL exato, porque é a base do cálculo do uso do limite |
+| Limpa | `data/processed/inadimplencia_limpa.csv` | Relatórios de qualidade e k-anonimato; o `model/train.py` aplica a mesma limpeza direto na base bruta | Restrito, fora do GitHub; LIMIT_BAL exato, porque é a base do cálculo do uso do limite |
 | Anonimizada | Cenário 5 | Compartilhamento fora da equipe | k = 5; o modelo usa a versão limpa (LIMIT_BAL exato) |
 
 ## 5. Justificativa de cada atributo mantido

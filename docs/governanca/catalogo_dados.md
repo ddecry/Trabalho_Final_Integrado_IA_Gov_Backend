@@ -29,7 +29,7 @@ quais valores são válidos e como foi tratada.
 | Leitura | `src/download.py` | `header=1`: a 1ª linha da planilha tem rótulos genéricos (X1, X2...); os nomes reais estão na 2ª |
 | Nome do PAY | `src/download.py` | Mantém `PAY_0` (nome da base e da API). PAY_0 = setembro; não existe PAY_1 |
 | Renomeação | `src/download.py` | `default payment next month` → `DEFAULT` |
-| Limpeza | `notebook/01_dados_qualidade.ipynb` | Ver seção 4 |
+| Limpeza | `notebooks/01_dados_qualidade.ipynb` | Ver seção 4 |
 | Aplicação no modelo | `model/transformers.py` e `model/api.py` | A limpeza e as regras de erro são aplicadas a cada cliente novo da API |
 
 ## 3. Dicionário de dados
@@ -109,6 +109,7 @@ Definidas em `src/quality_rules.py` e exportadas em `regras/quality_rules.json` 
 
 - **Erro:** dado impossível; a API rejeita (HTTP 422).
 - **Alerta:** dado possível, mas incomum; as regras aceitam e sinalizam (os alertas estão em `regras/quality_rules.json` para a API e o back-end).
+- **Tempestividade:** a API do modelo não recebe a data de referência (recusa campos extras); a regra fica em `regras/quality_rules.json` para o back-end aplicar.
 
 ## 7. Resultado da limpeza
 
