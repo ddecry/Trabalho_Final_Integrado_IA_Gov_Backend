@@ -17,8 +17,9 @@ services:
     name: inadimplencia-api
     runtime: docker
     plan: free
-    rootDir: backend/inadimplencia-api
-    dockerfilePath: ./Dockerfile
+    # Contexto na raiz: o pom.xml usa ml/inadimplencia-model/regras/quality_rules.json
+    dockerContext: .
+    dockerfilePath: ./backend/inadimplencia-api/Dockerfile
     envVars:
       # URL pública do serviço inadimplencia-modelo (copiar do painel depois que ele subir)
       - key: MODEL_URL

@@ -1,0 +1,11 @@
+# Só o back-end e as regras de qualidade entram no build do Docker
+.git
+**/target
+**/.env
+**/.venv
+**/__pycache__
+frontend
+docs
+ml/inadimplencia-model/data
+ml/inadimplencia-model/notebooks
+ml/inadimplencia-model/model/artifacts
