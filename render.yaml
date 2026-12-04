@@ -1,0 +1,40 @@
+# Blueprint do Render: sobe a API do modelo e o back-end Java.
+# O front-end (Streamlit) fica no Streamlit Community Cloud.
+# Segredos (banco, JWT, senhas) são preenchidos no painel do Render, não aqui.
+services:
+  - type: web
+    name: inadimplencia-modelo
+    runtime: python
+    plan: free
+    buildCommand: pip install -r ml/inadimplencia-model/requirements-api.txt
+    startCommand: uvicorn api:app --app-dir ml/inadimplencia-model/model --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.5
+
+  - type: web
+    name: inadimplencia-api
+    runtime: docker
+    plan: free
+    rootDir: backend/inadimplencia-api
+    dockerfilePath: ./Dockerfile
+    envVars:
+      # URL pública do serviço inadimplencia-modelo (copiar do painel depois que ele subir)
+      - key: MODEL_URL
+        sync: false
+      # No plano gratuito o serviço "dorme"; a primeira chamada demora
+      - key: MODEL_TIMEOUT
+        value: 60s
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DB_URL
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: SEED_GESTOR_SENHA
+        sync: false
+      - key: SEED_ANALISTA_SENHA
+        sync: false
