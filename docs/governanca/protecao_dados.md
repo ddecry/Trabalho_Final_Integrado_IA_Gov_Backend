@@ -83,7 +83,7 @@ Resultado (fonte: `reports/k_anonimato.csv`):
 | SEX | **Fora do modelo** | Não é necessário para a finalidade | Art. 6º, IX; removido no pipeline e recusado pela API; mantido na base limpa só para medir viés |
 
 **Fonte da necessidade:** importância global do modelo salvo (`model/artifacts/pipeline_v1.joblib`,
-RandomForest v1.1.0), medida por impureza; nos categóricos, soma das colunas do OneHotEncoder.
+RandomForest v1.1.0), medida por impureza; nos categóricos, soma das colunas do OneHotEncoder. Na versão 1.2.0 a importância global oficial passou a ser por permutação (ver model card, seção 7.3); a ordem dos atributos principais se manteve.
 Essa medida tende a subestimar categóricos, por isso a remoção deve ser confirmada pela equipe de IA
 com a importância por permutação e com as métricas do modelo retreinado.
 

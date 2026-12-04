@@ -91,7 +91,7 @@ uvicorn api:app --app-dir ml/inadimplencia-model/model --reload --port 8000
     "Histórico recorrente de atraso em 2 dos últimos 6 meses",
     "Alto comprometimento do limite de crédito (92% utilizado na fatura atual)"
   ],
-  "versao_modelo": "1.1.0",
+  "versao_modelo": "1.2.0",
   "aviso": "Este resultado é uma estimativa estatística de apoio à decisão e não substitui a avaliação do analista de crédito."
 }
 ```
