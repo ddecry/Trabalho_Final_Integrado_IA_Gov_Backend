@@ -129,7 +129,7 @@ O sistema trata dados pessoais e financeiros, por isso seguimos os princípios d
 - Todo atributo mantido no modelo tem uma justificativa documentada.
 - Senhas são armazenadas com hash (BCrypt) e o acesso é controlado por token (JWT).
 
-Documentos de governança:
+Documentos de governança ([índice com os itens da Seção 6](docs/governanca/README.md)):
 [catálogo de dados](docs/governanca/catalogo_dados.md) ·
 [classificação LGPD](docs/governanca/classificacao_lgpd.md) ·
 [proteção de dados](docs/governanca/protecao_dados.md) ·
@@ -173,6 +173,7 @@ Como cada item da Seção 5 do enunciado (nível básico) foi atendido. Os detal
 | 5 | **Desbalanceamento, limiar e faixas** | `class_weight="balanced"`. O limiar (0,43) é o maior que ainda pega 70% dos inadimplentes na validação. Faixas: baixo < 0,43 ≤ médio < 0,65 ≤ alto. |
 | 6 | **Explicabilidade** | Global: importância por permutação ([reports/importancia_global.csv](ml/inadimplencia-model/reports/importancia_global.csv)). Local: até 3 fatores do próprio cliente em cada predição, mostrados na tela de resultado. |
 | 7 | **Model card** | [docs/ia/model_card.md](docs/ia/model_card.md): finalidade, dados, métricas, limitações, usos indevidos e versão. |
+| 8 | **Análise de erros** (extra) | `model/analise_erros.py`: o modelo erra mais com quem estava em dia/rotativo em setembro e atrasou depois, e com clientes de limite alto. Taxas de erro parecidas entre faixas de idade e sexo. Detalhes no model card, seção 7.5. |
 | 9 | **Hiperparâmetros** (extra) | `RandomizedSearchCV` para cada modelo; espaço de busca em `model/train.py`. |
 
 ## 📊 Resultados do modelo
@@ -200,6 +201,7 @@ Na versão 1.1.0 o limiar era escolhido pelo F1 (0,58) e o recall era de só 54%
 
 - A base é de **Taiwan, 2005**. O comportamento de clientes brasileiros de hoje pode ser diferente.
 - O modelo ainda deixa passar cerca de **3 em cada 10 inadimplentes** e gera bastante alarme falso (precisão de 40%).
+- Um resultado "Baixo" não garante pagamento: o modelo deixa passar a maioria dos clientes que estavam em dia em setembro e atrasaram depois.
 - As faixas de risco são uma escolha do projeto, não uma regra do mercado.
 - Os fatores explicativos são regras sobre os dados do cliente, não uma explicação exata de cada árvore do modelo.
 - No deploy gratuito, a primeira chamada depois de um tempo parado é lenta.
