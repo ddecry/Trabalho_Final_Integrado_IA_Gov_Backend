@@ -12,7 +12,8 @@ import java.time.Instant;
 @Table(name = "predicoes", indexes = {
         @Index(name = "idx_predicoes_criado_em", columnList = "criado_em"),
         @Index(name = "idx_predicoes_usuario", columnList = "usuario_id"),
-        @Index(name = "idx_predicoes_faixa", columnList = "faixa_risco")
+        @Index(name = "idx_predicoes_faixa", columnList = "faixa_risco"),
+        @Index(name = "idx_predicoes_analise", columnList = "analise_id")
 })
 public class Predicao {
 
@@ -47,10 +48,48 @@ public class Predicao {
     @Column(name = "versao_modelo", nullable = false, length = 20)
     private String versaoModelo;
 
+    // Registros anteriores à introdução do CRUD não possuem análise associada.
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "analise_id", updatable = false)
+    private Analise analise;
+
+    @Column(name = "data_referencia", length = 7, updatable = false)
+    private String dataReferencia;
+
+    @Column(name = "alertas_json", columnDefinition = "TEXT", updatable = false)
+    private String alertasJson;
+
+    @Column(columnDefinition = "TEXT", updatable = false)
+    private String aviso;
+
+    public Predicao() {
+    }
+
+    public Predicao(Analise analise, Usuario usuario, String entradaJson, String dataReferencia,
+                    boolean inadimplentePrevisto, double probabilidade, FaixaRisco faixaRisco,
+                    String fatoresJson, String versaoModelo, String aviso, String alertasJson) {
+        this.analise = java.util.Objects.requireNonNull(analise);
+        this.usuario = usuario;
+        this.entradaJson = entradaJson;
+        this.dataReferencia = dataReferencia;
+        this.inadimplentePrevisto = inadimplentePrevisto;
+        this.probabilidade = probabilidade;
+        this.faixaRisco = faixaRisco;
+        this.fatoresJson = fatoresJson;
+        this.versaoModelo = versaoModelo;
+        this.aviso = aviso;
+        this.alertasJson = alertasJson;
+    }
+
     @PrePersist
     void aoCriar() {
         this.criadoEm = Instant.now();
     }
+
+    public Analise getAnalise() { return analise; }
+    public String getDataReferencia() { return dataReferencia; }
+    public String getAlertasJson() { return alertasJson; }
+    public String getAviso() { return aviso; }
 
     public Long getId() { return id; }
     public Usuario getUsuario() { return usuario; }

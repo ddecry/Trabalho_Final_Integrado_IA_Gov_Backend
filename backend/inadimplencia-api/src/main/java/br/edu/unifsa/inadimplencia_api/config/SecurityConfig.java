@@ -5,7 +5,10 @@ import br.edu.unifsa.inadimplencia_api.security.JwtService;
 import br.edu.unifsa.inadimplencia_api.security.UsuarioDetailsService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import br.edu.unifsa.inadimplencia_api.web.RespostaErro;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import tools.jackson.databind.ObjectMapper;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -14,7 +17,6 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.cors.CorsConfiguration;
@@ -29,7 +31,7 @@ public class SecurityConfig {
     @Bean
     SecurityFilterChain filterChain(HttpSecurity http,
                                     JwtService jwtService,
-                                    UsuarioDetailsService detailsService) throws Exception {
+                                    UsuarioDetailsService detailsService, ObjectMapper json) throws Exception {
         http
             .csrf(csrf -> csrf.disable())
             .cors(cors -> {})
@@ -45,9 +47,18 @@ public class SecurityConfig {
                 .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                 .requestMatchers("/gestor/**").hasRole("GESTOR")
                 .anyRequest().authenticated())
-            // sem token valido -> 401 (em vez do 403 padrao)
-            .exceptionHandling(e -> e.authenticationEntryPoint(
-                    new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
+            .exceptionHandling(erros -> erros
+                    .authenticationEntryPoint((request, response, exception) -> {
+                        response.setStatus(HttpStatus.UNAUTHORIZED.value());
+                        response.setHeader("WWW-Authenticate", "Bearer");
+                        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+                        json.writeValue(response.getOutputStream(), new RespostaErro("Autenticação necessária."));
+                    })
+                    .accessDeniedHandler((request, response, exception) -> {
+                        response.setStatus(HttpStatus.FORBIDDEN.value());
+                        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+                        json.writeValue(response.getOutputStream(), new RespostaErro("Acesso negado."));
+                    }))
             .addFilterBefore(new JwtAuthFilter(jwtService, detailsService),
                     UsernamePasswordAuthenticationFilter.class);
 

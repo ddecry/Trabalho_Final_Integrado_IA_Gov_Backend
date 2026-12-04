@@ -149,7 +149,62 @@ _(em andamento)_
 _(em andamento)_
 
 ## ▶️ Como executar
-_(em andamento)_
+
+### Banco e variáveis de ambiente
+
+O back-end usa **Java 25**, Maven Wrapper e PostgreSQL com TLS. Clone o repositório completo, pois o build Java empacota o arquivo de regras da pasta `ml/`. Copie `backend/inadimplencia-api/.env.example` para `backend/inadimplencia-api/.env` e configure o acesso a um PostgreSQL com TLS habilitado, como o Supabase.
+
+| Variável | Uso |
+|---|---|
+| `DB_URL`, `DB_USER`, `DB_PASSWORD` | Conexão JDBC, usuário e senha. A URL do exemplo usa `sslmode=require`. |
+| `JWT_SECRET` | Segredo aleatório com pelo menos 32 bytes. Gere com `openssl rand -hex 32`. |
+| `JWT_EXPIRATION_MINUTES` | Validade do JWT. Padrão de 60 minutos. |
+| `MODEL_URL`, `MODEL_TIMEOUT` | Endereço e tempo limite do FastAPI. Padrões `http://127.0.0.1:8000` e `5s`. |
+| `CORS_ALLOWED_ORIGINS` | Origens autorizadas do front-end, separadas por vírgula. |
+| `SEED_GESTOR_EMAIL`, `SEED_GESTOR_SENHA`, `SEED_ANALISTA_EMAIL`, `SEED_ANALISTA_SENHA` | Contas iniciais de demonstração. Preencha as duas senhas com e-mails distintos ou deixe ambas vazias para desativar o seed. |
+
+O Hibernate cria e atualiza as tabelas em desenvolvimento. Use um banco dedicado à aplicação. O arquivo `.env` fica fora do Git.
+
+### Modelo e API Java
+
+Na raiz, configure um ambiente virtual Python 3.13 e suba o modelo.
+
+```bash
+python3.13 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m uvicorn api:app --app-dir ml/inadimplencia-model/model --host 127.0.0.1 --port 8000
+```
+
+Em outro terminal, suba a API Java.
+
+```bash
+cd backend/inadimplencia-api
+sh ./mvnw spring-boot:run
+```
+
+Abra o [Swagger da API Java](http://localhost:8080/swagger-ui/index.html). Execute `POST /auth/login` com `email` e `senha` da conta configurada no seed. Copie o campo `token` para o botão **Authorize**, que aplica o cabeçalho `Authorization: Bearer <token>` às rotas protegidas.
+
+| Operação | Rotas |
+|---|---|
+| Cadastrar e gerenciar análises | `POST /analises`, `GET /analises`, `GET /analises/{id}`, `PUT /analises/{id}`, `DELETE /analises/{id}` |
+| Executar o modelo e consultar o histórico | `POST /analises/{id}/predicoes`, `GET /analises/{id}/predicoes`, `GET /predicoes/{id}`, `GET /predicoes` |
+| Solicitar e consultar revisão | `POST /predicoes/{id}/revisao`, `GET /predicoes/{id}/revisao` |
+| Acompanhar e resolver revisões como gestor | `GET /gestor/revisoes`, `PUT /gestor/revisoes/{id}` |
+| Consultar versão, métricas e esquema do modelo | `GET /modelo/metadados` |
+
+O exemplo de `POST /analises` no Swagger contém os 22 campos financeiros e demográficos do contrato. Use um título interno sem dados identificadores do cliente. `dataReferencia` é opcional e segue o formato `AAAA-MM`. O analista consulta seus próprios registros. O gestor pode consultar todos, filtrar o histórico por `inicio`, `fim`, `usuarioId` e `faixaRisco` e resolver pedidos de outros usuários. As datas dos filtros usam ISO-8601, com início inclusivo e fim exclusivo.
+
+### Testes
+
+Execute a suíte Java com H2 e um servidor HTTP de teste para o modelo. O relatório JaCoCo é gerado em `backend/inadimplencia-api/target/site/jacoco/index.html`.
+
+```bash
+cd backend/inadimplencia-api
+sh ./mvnw clean verify
+```
+
+O [relatório do back-end](docs/backend/relatorio_backend_java.md) descreve o fluxo entregue, os critérios verificados e os pontos de operação.
 
 ## 👨‍💻 Equipe
 
@@ -163,7 +218,8 @@ _(em andamento)_
 | Vinicius | Modelo de IA |
 
 ## 🤖 Uso de IA generativa
-_(em andamento — ferramentas usadas e para quais tarefas, conforme a Resolução nº 005/2026 CONSUP/UNIFSA)_
+
+OpenAI Codex foi usado para desenvolver e revisar o CRUD de análises, a integração Java com o modelo, o histórico, a revisão humana, os testes automatizados e a documentação do back-end. A seção pode ser complementada com as ferramentas usadas nas demais partes do projeto.
 
 ## 📚 Referências
 

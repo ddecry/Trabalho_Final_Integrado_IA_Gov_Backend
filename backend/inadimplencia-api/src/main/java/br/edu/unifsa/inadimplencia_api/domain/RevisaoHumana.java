@@ -35,11 +35,29 @@ public class RevisaoHumana {
     @Column(name = "resolvido_em")
     private Instant resolvidoEm;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "resolvido_por_id")
+    private Usuario resolvidoPor;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private ResultadoRevisao resultado;
+
     @PrePersist
     void aoCriar() {
         this.criadoEm = Instant.now();
     }
 
+    public void resolver(Usuario gestor, ResultadoRevisao resultado, String justificativa, Instant agora) {
+        this.resolvidoPor = gestor;
+        this.resultado = resultado;
+        this.parecerGestor = justificativa;
+        this.resolvidoEm = agora;
+        this.status = StatusRevisao.CONCLUIDA;
+    }
+
+    public Usuario getResolvidoPor() { return resolvidoPor; }
+    public ResultadoRevisao getResultado() { return resultado; }
     public Long getId() { return id; }
     public Predicao getPredicao() { return predicao; }
     public void setPredicao(Predicao predicao) { this.predicao = predicao; }
