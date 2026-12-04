@@ -3,7 +3,15 @@
 **Trabalho Final Integrado — Inteligência Artificial · Governança de Dados · Desenvolvimento Back-end**
 Centro Universitário Santo Agostinho (UNIFSA) — Engenharia de Software
 
-> 🚧 **Em desenvolvimento.** Este documento descreve o sistema que estamos construindo. As seções marcadas com _(em andamento)_ serão completadas ao longo do projeto.
+## 🌐 Sistema publicado
+
+| Parte | Endereço |
+|---|---|
+| Aplicação web (Streamlit) | https://risco-inadimplencia.streamlit.app |
+| API Java (Swagger) | https://inadimplencia-api.onrender.com/swagger-ui/index.html |
+| API do modelo | https://inadimplencia-modelo.onrender.com/docs |
+
+Os serviços ficam no plano gratuito do Render e "dormem" depois de 15 minutos sem uso, então a primeira requisição pode levar até 1 minuto. O banco é um PostgreSQL no Supabase. Detalhes em [docs/deploy.md](docs/deploy.md).
 
 ---
 
@@ -43,7 +51,7 @@ A variante A usa o **comportamento recente do cliente**: os pagamentos em dia ou
 
 A base tem inconsistências reais, como códigos que não aparecem no dicionário oficial. Tratá-las faz parte do trabalho.
 
-> Os dados brutos **não são versionados** neste repositório. Os scripts da pasta `data/` fazem o download e o tratamento.
+> Os dados brutos **não são versionados** neste repositório. O script `ml/inadimplencia-model/src/download.py` baixa a base da UCI e confere o hash do arquivo.
 
 ## ⚙️ Como o sistema funciona
 
@@ -121,32 +129,82 @@ O sistema trata dados pessoais e financeiros, por isso seguimos os princípios d
 - Todo atributo mantido no modelo tem uma justificativa documentada.
 - Senhas são armazenadas com hash (BCrypt) e o acesso é controlado por token (JWT).
 
-_(Detalhes no documento de governança — em andamento)_
+Documentos de governança:
+[catálogo de dados](docs/governanca/catalogo_dados.md) ·
+[classificação LGPD](docs/governanca/classificacao_lgpd.md) ·
+[proteção de dados](docs/governanca/protecao_dados.md) ·
+[linhagem](docs/governanca/linhagem_dados.md) ·
+[papéis e segurança](docs/governanca/papeis_e_segurança_da_informação.md)
 
 ## 🧰 Tecnologias
 
 | Parte | Tecnologias |
 |---|---|
-| Modelo de IA | Python, pandas, scikit-learn |
+| Modelo de IA | Python, pandas, scikit-learn, FastAPI |
 | Back-end | Java, API REST, banco de dados relacional, JWT, Swagger/OpenAPI |
-| Front-end | _(em andamento)_ |
+| Front-end | Python, Streamlit, requests |
+| Deploy | Render (APIs), Streamlit Community Cloud (front), Supabase (PostgreSQL) |
 
 ## 📁 Estrutura do repositório
 
 ```
-data/        scripts para baixar e tratar os dados
-notebooks/   análise exploratória, governança e modelagem
-model/       modelo treinado, metadados e model card
-docs/        documento de governança de dados
-backend/     API REST em Java
-frontend/    aplicação web
+ml/inadimplencia-model/
+  src/         download da base e regras de qualidade
+  notebooks/   análise exploratória e qualidade dos dados
+  model/       treino (train.py), API do modelo (api.py) e artefatos
+  regras/      quality_rules.json (usado também pela API Java)
+  reports/     relatórios de qualidade, k-anonimato e importância
+backend/       API REST em Java (Spring Boot)
+frontend/      aplicação web em Streamlit
+docs/          governança, model card, back-end e deploy
+render.yaml    configuração do deploy no Render
 ```
 
+## 🧠 Requisitos de IA do enunciado
+
+Como cada item da Seção 5 do enunciado (nível básico) foi atendido. Os detalhes estão no [model card](docs/ia/model_card.md).
+
+| # | Requisito | Como fizemos |
+|---|---|---|
+| 1 | **Definição do problema e métrica** | Alvo: não pagar a próxima fatura. Usuário: analista de crédito. O erro mais caro é o **falso negativo** (deixar passar quem vai atrasar), por isso a métrica principal é o **recall**. |
+| 2 | **Vazamento de dados** | Removidas `ID` (identificador), `SEX` (risco de discriminação) e o próprio alvo. `AGE` vira faixa etária. As demais colunas são de meses anteriores à fatura prevista. Tabela com a justificativa de cada uma no model card. |
+| 3 | **Pipeline** | Um único `Pipeline` com a limpeza/LGPD, `ColumnTransformer` (OneHotEncoder + RobustScaler) e o classificador. O modelo salvo recebe os dados no formato original. |
+| 4 | **Comparação de modelos** | `DummyClassifier` (baseline) × Regressão Logística × RandomForest × HistGradientBoosting, com validação cruzada estratificada de 5 folds. 20% dos dados ficam separados e só são usados na avaliação final. |
+| 5 | **Desbalanceamento, limiar e faixas** | `class_weight="balanced"`. O limiar (0,43) é o maior que ainda pega 70% dos inadimplentes na validação. Faixas: baixo < 0,43 ≤ médio < 0,65 ≤ alto. |
+| 6 | **Explicabilidade** | Global: importância por permutação ([reports/importancia_global.csv](ml/inadimplencia-model/reports/importancia_global.csv)). Local: até 3 fatores do próprio cliente em cada predição, mostrados na tela de resultado. |
+| 7 | **Model card** | [docs/ia/model_card.md](docs/ia/model_card.md): finalidade, dados, métricas, limitações, usos indevidos e versão. |
+| 9 | **Hiperparâmetros** (extra) | `RandomizedSearchCV` para cada modelo; espaço de busca em `model/train.py`. |
+
 ## 📊 Resultados do modelo
-_(em andamento)_
+
+Versão **1.2.0**, RandomForest, avaliado no conjunto de teste (5.993 clientes que o modelo nunca viu):
+
+| Métrica | Valor | O que significa |
+|---|---:|---|
+| **Recall** | **68,6%** | De cada 100 clientes que atrasaram, o modelo apontou 69 |
+| Precisão | 40,1% | De cada 10 clientes apontados, 4 realmente atrasaram |
+| ROC-AUC | 0,775 | Capacidade de separar bons e maus pagadores (0,5 = chute) |
+
+| Modelo (validação cruzada) | ROC-AUC |
+|---|---:|
+| DummyClassifier (baseline) | 0,500 |
+| Regressão Logística | 0,767 |
+| HistGradientBoosting | 0,788 |
+| **RandomForest** | **0,789** |
+
+O atributo que mais pesa é a situação do pagamento no mês mais recente (`PAY_0`), seguido do limite de crédito e do pagamento do mês anterior. Escolaridade, estado civil e faixa etária quase não influenciam.
+
+Na versão 1.1.0 o limiar era escolhido pelo F1 (0,58) e o recall era de só 54%. Ao trocar o critério pelo recall, o modelo passou a encontrar 15 pontos percentuais a mais de inadimplentes, aceitando mais alarmes falsos.
 
 ## ⚠️ Limitações
-_(em andamento)_
+
+- A base é de **Taiwan, 2005**. O comportamento de clientes brasileiros de hoje pode ser diferente.
+- O modelo ainda deixa passar cerca de **3 em cada 10 inadimplentes** e gera bastante alarme falso (precisão de 40%).
+- As faixas de risco são uma escolha do projeto, não uma regra do mercado.
+- Os fatores explicativos são regras sobre os dados do cliente, não uma explicação exata de cada árvore do modelo.
+- No deploy gratuito, a primeira chamada depois de um tempo parado é lenta.
+
+Por isso o resultado é sempre **apoio à decisão**: o analista pode pedir revisão humana e o gestor registra o parecer.
 
 ## ▶️ Como executar
 
@@ -173,6 +231,8 @@ Na raiz, configure um ambiente virtual Python 3.13 e suba o modelo.
 python3.13 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
+python ml/inadimplencia-model/src/download.py      # baixa a base da UCI
+python ml/inadimplencia-model/model/train.py       # (opcional) retreina o modelo
 python -m uvicorn api:app --app-dir ml/inadimplencia-model/model --host 127.0.0.1 --port 8000
 ```
 
@@ -203,6 +263,17 @@ Execute a suíte Java com H2 e um servidor HTTP de teste para o modelo. O relat�
 cd backend/inadimplencia-api
 sh ./mvnw clean verify
 ```
+
+### Front-end
+
+Com o modelo e a API Java rodando:
+
+```bash
+pip install -r frontend/requirements.txt
+streamlit run frontend/app.py
+```
+
+O front usa `BACKEND_URL` (padrão `http://localhost:8080`). Para testar sem o back-end, use `MODO_SEM_BACKEND=true`. Mais detalhes em [frontend/README.md](frontend/README.md).
 
 O [relatório do back-end](docs/backend/relatorio_backend_java.md) descreve o fluxo entregue, os critérios verificados e os pontos de operação.
 
