@@ -219,7 +219,6 @@ O [relatório do back-end](docs/backend/relatorio_backend_java.md) descreve o fl
 
 ## 🤖 Uso de IA generativa
 
-OpenAI Codex foi usado para desenvolver e revisar o CRUD de análises, a integração Java com o modelo, o histórico, a revisão humana, os testes automatizados e a documentação do back-end. A seção pode ser complementada com as ferramentas usadas nas demais partes do projeto.
 
 ## 📚 Referências
 

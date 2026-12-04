@@ -9,19 +9,23 @@ import joblib
 import numpy as np
 import pandas as pd
 from sklearn.compose import ColumnTransformer
+from sklearn.dummy import DummyClassifier
 from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
     average_precision_score,
+    confusion_matrix,
     f1_score,
     precision_score,
     recall_score,
     roc_auc_score,
 )
+from sklearn.inspection import permutation_importance
 from sklearn.model_selection import (
     RandomizedSearchCV,
     StratifiedKFold,
     cross_val_predict,
+    cross_validate,
     train_test_split,
 )
 from sklearn.pipeline import Pipeline
@@ -32,11 +36,31 @@ warnings.filterwarnings("ignore", category=UserWarning, module="sklearn.utils.pa
 MODEL_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(MODEL_DIR))
 
+sys.path.insert(0, str(MODEL_DIR.parent / "src"))
+
+from download import baixar  # noqa: E402
 from transformers import LimpezaEFeaturesCredito  # noqa: E402
 
-DATA_PATH = MODEL_DIR.parent / "data" / "dataset_inadimplencia.xls"
 ARTIFACTS_DIR = MODEL_DIR / "artifacts"
-MODEL_VERSION = "1.1.0"
+REPORTS_DIR = MODEL_DIR.parent / "reports"
+MODEL_VERSION = "1.2.0"
+
+# Erro mais caro para o analista: o falso negativo (cliente que vai atrasar
+# e o modelo diz que não). Por isso a métrica principal é o recall e o limiar
+# é escolhido para pegar pelo menos 70% dos inadimplentes.
+RECALL_ALVO = 0.70
+# A partir daqui a faixa é ALTO. Abaixo do limiar de decisão é BAIXO.
+INICIO_FAIXA_ALTO = 0.65
+
+# Colunas que saem antes do treino e o motivo (vazamento de dados / LGPD).
+# Todas as outras são de meses ANTERIORES à fatura prevista, então estariam
+# disponíveis no momento da decisão.
+COLUNAS_REMOVIDAS = {
+    "ID": "Identificador da linha, não tem relação com o risco e identifica o cliente.",
+    "SEX": "Dado pessoal que pode gerar discriminação (LGPD, art. 6º, IX).",
+    "default payment next month": "É o próprio alvo (o que o modelo tenta prever).",
+    "AGE": "Não sai: vira FAIXA_ETARIA (generalização, LGPD).",
+}
 
 COLUNAS_CATEGORICAS = ["EDUCATION", "MARRIAGE", "FAIXA_ETARIA"]
 COLUNAS_NUMERICAS = [
@@ -51,7 +75,8 @@ COLUNAS_NUMERICAS = [
 
 
 def carregar_dados() -> tuple[pd.DataFrame, pd.Series]:
-    df = pd.read_excel(DATA_PATH, header=1)
+    # baixar() confere o hash do arquivo da UCI (e baixa se não existir)
+    df = pd.read_excel(baixar(), header=1)
     df = df.drop(columns=["ID"]).rename(columns={"default payment next month": "TARGET"})
     df = df.drop_duplicates().reset_index(drop=True)
     return df.drop(columns=["TARGET"]), df["TARGET"]
@@ -74,18 +99,34 @@ def construir_pipeline(classificador) -> Pipeline:
     )
 
 
-def encontrar_melhor_limiar(y_true: pd.Series, y_probs: np.ndarray) -> float:
-    limiares = np.arange(0.30, 0.71, 0.02)
-    melhor_limiar = 0.50
-    melhor_f1 = -1.0
+def encontrar_limiar_por_recall(y_true: pd.Series, y_probs: np.ndarray) -> float:
+    """Maior limiar que ainda pega pelo menos RECALL_ALVO dos inadimplentes.
 
-    for limiar in limiares:
-        score = f1_score(y_true, (y_probs >= limiar).astype(int))
-        if score > melhor_f1:
-            melhor_f1 = score
+    Quanto maior o limiar, menos alarmes falsos. Então subimos o limiar
+    enquanto o recall continuar acima do alvo.
+    """
+    melhor_limiar = 0.20
+    for limiar in np.arange(0.20, 0.71, 0.01):
+        recall = recall_score(y_true, (y_probs >= limiar).astype(int))
+        if recall >= RECALL_ALVO:
             melhor_limiar = float(round(limiar, 2))
-
     return melhor_limiar
+
+
+def importancia_global(pipeline, X_test, y_test) -> list[dict]:
+    """Importância por permutação: embaralha uma coluna de cada vez e mede
+    quanto o ROC-AUC cai. Como o pipeline recebe os dados originais, a
+    importância já sai por coluna original (PAY_0, LIMIT_BAL...)."""
+    colunas = [c for c in X_test.columns if c not in ("ID", "SEX")]
+    resultado = permutation_importance(
+        pipeline, X_test[colunas], y_test, scoring="roc_auc",
+        n_repeats=5, random_state=42, n_jobs=-1,
+    )
+    tabela = [
+        {"atributo": col, "queda_roc_auc": round(float(media), 4), "desvio": round(float(desvio), 4)}
+        for col, media, desvio in zip(colunas, resultado.importances_mean, resultado.importances_std)
+    ]
+    return sorted(tabela, key=lambda linha: linha["queda_roc_auc"], reverse=True)
 
 
 def gerar_schema_entrada() -> dict:
@@ -155,6 +196,19 @@ def main():
     melhores_modelos = {}
     resultados_cv = {}
 
+    # Baseline: chuta sempre a classe mais comum. Qualquer modelo útil tem
+    # que ganhar dele com folga.
+    dummy = cross_validate(
+        construir_pipeline(DummyClassifier(strategy="most_frequent")),
+        X_train, y_train, cv=cv, scoring=["roc_auc", "recall"],
+    )
+    resultados_cv["Dummy (baseline)"] = {
+        "melhor_roc_auc_cv": round(float(dummy["test_roc_auc"].mean()), 4),
+        "recall_cv": round(float(dummy["test_recall"].mean()), 4),
+        "melhores_parametros": {"strategy": "most_frequent"},
+    }
+    print(f"Dummy (baseline): ROC-AUC CV = {resultados_cv['Dummy (baseline)']['melhor_roc_auc_cv']}")
+
     print("=== Otimização de Hiperparâmetros (5-Folds Estratificados) ===")
     for nome, (estimador, grid, n_iter) in espacos_busca.items():
         pipe = construir_pipeline(estimador)
@@ -177,7 +231,7 @@ def main():
         }
         print(f"{nome}: ROC-AUC CV = {resultados_cv[nome]['melhor_roc_auc_cv']} | Params = {resultados_cv[nome]['melhores_parametros']}")
 
-    melhor_nome = max(resultados_cv, key=lambda k: resultados_cv[k]["melhor_roc_auc_cv"])
+    melhor_nome = max(melhores_modelos, key=lambda k: resultados_cv[k]["melhor_roc_auc_cv"])
     pipeline_final = melhores_modelos[melhor_nome]
     print(f"\nModelo campeão: {melhor_nome}")
 
@@ -185,7 +239,7 @@ def main():
     probs_oof = cross_val_predict(
         pipeline_final, X_train, y_train, cv=cv, method="predict_proba", n_jobs=-1
     )[:, 1]
-    limiar_otimo = encontrar_melhor_limiar(y_train, probs_oof)
+    limiar_otimo = encontrar_limiar_por_recall(y_train, probs_oof)
 
     # Avaliação final no conjunto de teste
     y_prob_test = pipeline_final.predict_proba(X_test)[:, 1]
@@ -201,6 +255,19 @@ def main():
     }
     print(f"Métricas no conjunto de teste (limiar {limiar_otimo}): {metricas_teste}")
 
+    # Matriz de confusão no teste, para discutir os erros no model card
+    vn, fp, fn, vp = confusion_matrix(y_test, y_pred_test).ravel()
+    matriz = {"verdadeiro_negativo": int(vn), "falso_positivo": int(fp),
+              "falso_negativo": int(fn), "verdadeiro_positivo": int(vp)}
+    print("Matriz de confusão:", matriz)
+
+    print("Calculando importância global (permutação)...")
+    importancias = importancia_global(pipeline_final, X_test, y_test)
+    REPORTS_DIR.mkdir(exist_ok=True)
+    pd.DataFrame(importancias).to_csv(REPORTS_DIR / "importancia_global.csv", index=False)
+    for linha in importancias[:8]:
+        print(f"  {linha['atributo']:<10} {linha['queda_roc_auc']}")
+
     joblib.dump(pipeline_final, ARTIFACTS_DIR / "pipeline_v1.joblib")
 
     metadata = {
@@ -211,13 +278,19 @@ def main():
         "data_treino_utc": datetime.now(timezone.utc).isoformat(),
         "total_registros_treino": len(X_train),
         "total_registros_teste": len(X_test),
+        "metrica_principal": "recall",
+        "recall_alvo": RECALL_ALVO,
+        # BAIXO fica abaixo do limiar: o modelo não aponta risco
         "faixas_risco": {
-            "BAIXO": {"min": 0.0, "max": 0.35},
-            "MEDIO": {"min": 0.35, "max": 0.65},
-            "ALTO": {"min": 0.65, "max": 1.0},
+            "BAIXO": {"min": 0.0, "max": limiar_otimo},
+            "MEDIO": {"min": limiar_otimo, "max": INICIO_FAIXA_ALTO},
+            "ALTO": {"min": INICIO_FAIXA_ALTO, "max": 1.0},
         },
+        "colunas_removidas": COLUNAS_REMOVIDAS,
         "metricas_cv": resultados_cv,
         "metricas_teste": metricas_teste,
+        "matriz_confusao_teste": matriz,
+        "importancia_global": importancias,
     }
     (ARTIFACTS_DIR / "metadata.json").write_text(
         json.dumps(metadata, indent=2, ensure_ascii=False), encoding="utf-8"

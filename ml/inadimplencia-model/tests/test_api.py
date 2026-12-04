@@ -50,7 +50,7 @@ def test_predicao_baixo_risco():
     body = response.json()
     assert body["faixa_risco"] == "BAIXO"
     assert body["inadimplente_previsto"] is False
-    assert 0.0 <= body["probabilidade_inadimplencia"] < 0.35
+    assert 0.0 <= body["probabilidade_inadimplencia"] < 0.43
     assert len(body["principais_fatores"]) >= 1
 
 

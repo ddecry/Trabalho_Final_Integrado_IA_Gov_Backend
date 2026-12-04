@@ -76,7 +76,7 @@ class PredicaoOutput(BaseModel):
 app = FastAPI(
     title="API de Risco de Inadimplência (Variante A)",
     description="Serviço de inferência estatística com tratamento LGPD para integração com o back-end Java.",
-    version="1.1.0",
+    version="1.2.0",
 )
 
 
