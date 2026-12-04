@@ -49,6 +49,8 @@ if not predicoes:
 
 tabela = pd.DataFrame(predicoes)
 tabela["criadoEm"] = pd.to_datetime(tabela["criadoEm"]).dt.tz_convert("America/Sao_Paulo")
+# Mostra a faixa com acento (o back-end manda MEDIO)
+tabela["faixa"] = tabela["faixaRisco"].map({"BAIXO": "Baixo", "MEDIO": "Médio", "ALTO": "Alto"})
 # Situação da revisão: vazio se ninguém pediu, senão PENDENTE ou CONCLUIDA
 tabela["situacaoRevisao"] = tabela["revisao"].apply(
     lambda r: r["status"].title() if isinstance(r, dict) else "")
@@ -61,13 +63,13 @@ c3.metric("Risco médio", int((tabela["faixaRisco"] == "MEDIO").sum()))
 c4.metric("Revisões pedidas", int((tabela["situacaoRevisao"] != "").sum()))
 
 st.dataframe(
-    tabela[["id", "criadoEm", "usuarioId", "faixaRisco", "probabilidade",
+    tabela[["id", "criadoEm", "usuarioId", "faixa", "probabilidade",
             "versaoModelo", "situacaoRevisao"]],
     column_config={
         "id": "Predição",
         "criadoEm": st.column_config.DatetimeColumn("Data/hora", format="DD/MM/YYYY HH:mm"),
         "usuarioId": "Usuário (ID)",
-        "faixaRisco": "Faixa",
+        "faixa": "Faixa",
         "probabilidade": st.column_config.NumberColumn("Probabilidade", format="percent"),
         "versaoModelo": "Modelo",
         "situacaoRevisao": "Revisão",
