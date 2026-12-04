@@ -1,5 +1,5 @@
 {
-  "versao_schema": "1.1.0",
+  "versao_schema": "1.2.0",
   "atributos_removidos_lgpd": [
     "ID",
     "SEX"

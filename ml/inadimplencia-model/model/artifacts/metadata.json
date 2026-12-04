@@ -1,5 +1,5 @@
 {
-  "versao_modelo": "1.1.0",
+  "versao_modelo": "1.2.0",
   "algoritmo": "RandomForest",
   "hiperparametros": {
     "n_estimators": 300,
@@ -7,17 +7,19 @@
     "max_features": "sqrt",
     "max_depth": 10
   },
-  "limiar_decisao": 0.58,
-  "data_treino_utc": "2026-11-30T22:08:52.973561+00:00",
+  "limiar_decisao": 0.43,
+  "data_treino_utc": "2026-12-04T02:57:01.650243+00:00",
   "total_registros_treino": 23972,
   "total_registros_teste": 5993,
+  "metrica_principal": "recall",
+  "recall_alvo": 0.7,
   "faixas_risco": {
     "BAIXO": {
       "min": 0.0,
-      "max": 0.35
+      "max": 0.43
     },
     "MEDIO": {
-      "min": 0.35,
+      "min": 0.43,
       "max": 0.65
     },
     "ALTO": {
@@ -25,7 +27,20 @@
       "max": 1.0
     }
   },
+  "colunas_removidas": {
+    "ID": "Identificador da linha, não tem relação com o risco e identifica o cliente.",
+    "SEX": "Dado pessoal que pode gerar discriminação (LGPD, art. 6º, IX).",
+    "default payment next month": "É o próprio alvo (o que o modelo tenta prever).",
+    "AGE": "Não sai: vira FAIXA_ETARIA (generalização, LGPD)."
+  },
   "metricas_cv": {
+    "Dummy (baseline)": {
+      "melhor_roc_auc_cv": 0.5,
+      "recall_cv": 0.0,
+      "melhores_parametros": {
+        "strategy": "most_frequent"
+      }
+    },
     "LogisticRegression": {
       "melhor_roc_auc_cv": 0.7674,
       "melhores_parametros": {
@@ -53,10 +68,128 @@
   },
   "metricas_teste": {
     "roc_auc": 0.7752,
-    "pr_auc": 0.5536,
-    "f1_score": 0.5348,
-    "recall": 0.5392,
-    "precision": 0.5304,
-    "limiar_aplicado": 0.58
-  }
+    "pr_auc": 0.5539,
+    "f1_score": 0.506,
+    "recall": 0.6863,
+    "precision": 0.4007,
+    "limiar_aplicado": 0.43
+  },
+  "matriz_confusao_teste": {
+    "verdadeiro_negativo": 3306,
+    "falso_positivo": 1361,
+    "falso_negativo": 416,
+    "verdadeiro_positivo": 910
+  },
+  "importancia_global": [
+    {
+      "atributo": "PAY_0",
+      "queda_roc_auc": 0.071,
+      "desvio": 0.0059
+    },
+    {
+      "atributo": "LIMIT_BAL",
+      "queda_roc_auc": 0.0213,
+      "desvio": 0.0009
+    },
+    {
+      "atributo": "PAY_2",
+      "queda_roc_auc": 0.015,
+      "desvio": 0.0019
+    },
+    {
+      "atributo": "BILL_AMT1",
+      "queda_roc_auc": 0.0114,
+      "desvio": 0.0028
+    },
+    {
+      "atributo": "PAY_4",
+      "queda_roc_auc": 0.0102,
+      "desvio": 0.0016
+    },
+    {
+      "atributo": "PAY_3",
+      "queda_roc_auc": 0.0094,
+      "desvio": 0.0008
+    },
+    {
+      "atributo": "PAY_6",
+      "queda_roc_auc": 0.008,
+      "desvio": 0.0014
+    },
+    {
+      "atributo": "PAY_5",
+      "queda_roc_auc": 0.0072,
+      "desvio": 0.0022
+    },
+    {
+      "atributo": "BILL_AMT2",
+      "queda_roc_auc": 0.0024,
+      "desvio": 0.0007
+    },
+    {
+      "atributo": "BILL_AMT3",
+      "queda_roc_auc": 0.0015,
+      "desvio": 0.0006
+    },
+    {
+      "atributo": "PAY_AMT2",
+      "queda_roc_auc": 0.0012,
+      "desvio": 0.0011
+    },
+    {
+      "atributo": "BILL_AMT4",
+      "queda_roc_auc": 0.001,
+      "desvio": 0.0006
+    },
+    {
+      "atributo": "BILL_AMT5",
+      "queda_roc_auc": 0.0008,
+      "desvio": 0.0005
+    },
+    {
+      "atributo": "PAY_AMT1",
+      "queda_roc_auc": 0.0005,
+      "desvio": 0.0011
+    },
+    {
+      "atributo": "EDUCATION",
+      "queda_roc_auc": 0.0003,
+      "desvio": 0.0003
+    },
+    {
+      "atributo": "MARRIAGE",
+      "queda_roc_auc": 0.0003,
+      "desvio": 0.0001
+    },
+    {
+      "atributo": "PAY_AMT5",
+      "queda_roc_auc": 0.0003,
+      "desvio": 0.0005
+    },
+    {
+      "atributo": "PAY_AMT3",
+      "queda_roc_auc": 0.0001,
+      "desvio": 0.0006
+    },
+    {
+      "atributo": "AGE",
+      "queda_roc_auc": -0.0001,
+      "desvio": 0.0001
+    },
+    {
+      "atributo": "BILL_AMT6",
+      "queda_roc_auc": -0.0001,
+      "desvio": 0.0006
+    },
+    {
+      "atributo": "PAY_AMT4",
+      "queda_roc_auc": -0.0002,
+      "desvio": 0.0014
+    },
+    {
+      "atributo": "PAY_AMT6",
+      "queda_roc_auc": -0.0005,
+      "desvio": 0.0008
+    }
+  ]
 }
