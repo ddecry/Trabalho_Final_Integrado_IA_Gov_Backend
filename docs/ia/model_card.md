@@ -201,6 +201,22 @@ Cada predição traz até três fatores do próprio cliente (por exemplo, "Atras
 
 Os resultados demonstram capacidade de distinguir clientes com diferentes níveis de risco, mas as métricas também indicam que o modelo apresenta erros de classificação. Portanto, suas previsões não devem ser interpretadas como certezas.
 
+### 7.5 Análise de erros
+
+Gerada por `model/analise_erros.py` no mesmo conjunto de teste (resultado completo em `reports/analise_erros.csv`).
+
+| Grupo (situação em setembro) | Clientes | % inadimplentes | % de inadimplentes que o modelo deixou passar (FN) | % de bons pagadores apontados à toa (FP) |
+|---|---:|---:|---:|---:|
+| Em dia / sem consumo | 1.737 | 15,1 | 53,2 | 25,8 |
+| Rotativo (pagou parte) | 2.917 | 13,6 | **66,4** | 15,5 |
+| 1 mês de atraso | 718 | 33,4 | 5,4 | 82,6 |
+| 2+ meses de atraso | 621 | 68,8 | 0,0 | **100,0** |
+
+- **Onde mais erra para menos:** clientes que estavam em dia ou no rotativo em setembro e mesmo assim atrasaram. O sinal mais forte do modelo (`PAY_0`) não mostra nada nesses casos, então a maioria passa como risco baixo. Para o analista, isso significa que **um resultado "Baixo" não garante que o cliente vai pagar**, principalmente se ele vem pagando só uma parte da fatura.
+- **Onde mais erra para mais:** quem já está atrasado. Todo cliente com 2+ meses de atraso é apontado, inclusive os 31% que acabam pagando. A consequência é um contato de cobrança/renegociação desnecessário, que é o erro mais barato.
+- **Limite de crédito:** o falso negativo sobe com o limite (21,5% até 50 mil; 48,4% acima de 240 mil). Clientes de limite alto que atrasam são mais difíceis de detectar.
+- **Idade e sexo:** as taxas de erro ficam próximas entre os grupos (FN de 26% a 34% nas faixas mais numerosas; 29,9% feminino × 33,4% masculino). O sexo não é usado pelo modelo; ele só é usado aqui para medir viés.
+
 ## 8. Limitações e riscos
 
 O modelo apresenta algumas limitações que precisam ser consideradas durante sua utilização:

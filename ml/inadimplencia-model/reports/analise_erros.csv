@@ -1,0 +1,16 @@
+dimensao,grupo,clientes,pct_inadimplentes,pct_falso_negativo,pct_falso_positivo
+situacao_set,1 mês de atraso,718,33.4,5.4,82.6
+situacao_set,2+ meses de atraso,621,68.8,0.0,100.0
+situacao_set,em dia / sem consumo,1737,15.1,53.2,25.8
+situacao_set,rotativo (pagou parte),2917,13.6,66.4,15.5
+faixa_limite,até 50 mil,1510,31.1,21.5,49.5
+faixa_limite,50-140 mil,1538,25.9,29.3,29.1
+faixa_limite,140-240 mil,1505,16.1,38.7,25.4
+faixa_limite,acima de 240 mil,1440,14.9,48.4,15.8
+faixa_etaria,18-25,775,24.4,26.5,36.3
+faixa_etaria,26-35,2568,19.7,33.7,27.7
+faixa_etaria,36-45,1686,21.7,34.4,28.0
+faixa_etaria,46-55,795,25.9,29.1,30.6
+faixa_etaria,56+,169,35.5,16.7,24.8
+sexo (só para medir viés),feminino,3661,20.7,29.9,27.7
+sexo (só para medir viés),masculino,2332,24.4,33.4,31.7
