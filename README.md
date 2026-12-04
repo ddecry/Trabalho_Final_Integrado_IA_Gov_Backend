@@ -292,6 +292,7 @@ O [relatório do back-end](docs/backend/relatorio_backend_java.md) descreve o fl
 
 ## 🤖 Uso de IA generativa
 
+Ferramentas de IA generativa foram utilizadas como apoio na revisão de código, na elaboração de testes e na documentação do projeto. Todo o conteúdo foi analisado, validado e ajustado pela equipe, que é responsável pelo resultado final.
 
 ## 📚 Referências
 
