@@ -1,4 +1,7 @@
 """Versão simplificada do model card para quem usa o sistema."""
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
 import streamlit as st
 
 from servicos import api
@@ -15,8 +18,9 @@ except api.ErroApi as erro:
 metricas = meta["metricas_teste"]
 
 # Data vem como 2026-11-30T22:08:52..., mostra no formato brasileiro
-ano, mes, dia = meta["data_treino_utc"][:10].split("-")
-data_treino = f"{dia}/{mes}/{ano}"
+# A data vem em UTC; converte para o horário de Brasília antes de mostrar
+treino = datetime.fromisoformat(meta["data_treino_utc"]).astimezone(ZoneInfo("America/Sao_Paulo"))
+data_treino = treino.strftime("%d/%m/%Y")
 
 
 def milhar(numero):
